@@ -127,3 +127,8 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# --- Proyecto ---
+node_modules/
+# Archivos que Django genera con collectstatic (se recrean al desplegar)
+server/static/admin/

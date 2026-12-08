@@ -20,7 +20,8 @@ spec:
         run: dealership
     spec:
       containers:
-      - image: us.icr.io/sn-labs-maggiareli10/dealership:latest
+      # Reemplaza por la imagen que subas a tu registro de contenedores
+      - image: TU-REGISTRO/dealership:latest
         imagePullPolicy: Always
         name: dealership
         ports:
