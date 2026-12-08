@@ -57,3 +57,31 @@ jobs:
           # This command finds all JavaScript files recursively and runs JSHint on them
           find ./server/database -name "*.js" -exec jshint {} +
           echo "Linted all the js files successfully"
+
+  test_django:
+    name: Django tests
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12
+    - name: Install dependencies
+      run: pip install -r server/requirements.txt
+    - name: Run tests
+      working-directory: server
+      run: python manage.py test djangoapp
+
+  build_frontend:
+    name: Build React frontend
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Build
+      working-directory: server/frontend
+      run: |
+        npm ci
+        CI=false npm run build

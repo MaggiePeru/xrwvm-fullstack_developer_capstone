@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,26 +23,29 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY =\
-    'django-insecure-ccow$tz_=9%dxu4(0%^(z%nx32#s@(zt9$ih@)5l54yny)wm-0'
+# La configuración sensible se lee de variables de entorno (ver .env.example).
+# Los valores por defecto sirven solo para desarrollo local.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            'Define DJANGO_SECRET_KEY cuando DJANGO_DEBUG es False.'
+        )
+    SECRET_KEY = 'clave-solo-para-desarrollo-local-no-usar-en-produccion'
 
-ALLOWED_HOSTS = [
-    'localhost',
-    'maggiareli10-8000.theianext-1-labs-prod-misc-tools-us-east-0'
-    '.proxy.cognitiveclass.ai',
-]
 
-CSRF_TRUSTED_ORIGINS = [
-    'https://maggiareli10-8000.theianext-1-labs-prod-misc-tools-us-east-0'
-    '.proxy.cognitiveclass.ai',
-    'https://*.proxy.cognitiveclass.ai',
-    'https://*.theiadockernext-0-labs-prod-theiak8s-4-tor01'
-    '.proxy.cognitiveclass.ai'
-]
+def _lista(nombre, por_defecto=''):
+    """Convierte una variable de entorno 'a,b,c' en una lista."""
+    valor = os.environ.get(nombre, por_defecto)
+    return [item.strip() for item in valor.split(',') if item.strip()]
+
+
+ALLOWED_HOSTS = _lista('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+
+# Ejemplo: DJANGO_CSRF_TRUSTED_ORIGINS=https://mi-dominio.com
+CSRF_TRUSTED_ORIGINS = _lista('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [],
